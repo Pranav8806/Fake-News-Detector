@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fake News Detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="page">
+
+  <header class="hero">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <span class="brand-name">Fake News Detector</span>
+    </div>
+    <p class="hero-subtitle">Paste an article, or drop in a link — let the model decide.</p>
+    <p class="hero-hint">⚠️ Works best with full article text (100+ words) — short headlines alone often confuse the model.</p>
+  </header>
+
+  <section class="scan-card glass">
+    <div class="scan-card-header">
+      <span class="scan-label">Article Analyzer</span>
+      <span class="scan-status" id="scan-status">Idle</span>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="text" id="tab-text">📝 Paste Text</button>
+      <button class="mode-tab" data-mode="url" id="tab-url">🔗 From URL</button>
+    </div>
+
+    <!-- TEXT MODE -->
+    <div class="mode-panel" id="mode-panel-text">
+      <div class="textarea-wrap" id="textarea-wrap">
+        <div class="scan-line" id="scan-line"></div>
+        <textarea id="article-input" placeholder="Paste a full news article here (headlines alone are less reliable)..." spellcheck="false"></textarea>
+      </div>
+      <div class="char-count"><span id="char-count">0</span> characters · <span id="word-count">0</span> words</div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="predict-btn">
+          <span class="btn-icon">⟡</span> Predict
+        </button>
+        <button class="btn btn-ghost" id="clear-btn">Clear</button>
+        <button class="btn btn-ghost" id="sample-btn">Sample News</button>
+      </div>
+    </div>
+
+    <!-- URL MODE -->
+    <div class="mode-panel hidden" id="mode-panel-url">
+      <div class="url-input-row">
+        <input type="url" id="url-input" placeholder="https://example.com/news/article-title" spellcheck="false">
+        <button class="btn btn-primary" id="analyze-url-btn">
+          <span class="btn-icon">⟡</span> Fetch &amp; Analyze
+        </button>
+      </div>
+      <p class="url-hint">We'll fetch the page, pull out the article text automatically, and analyze it. Some sites (paywalled or heavily JS-rendered) may not extract cleanly.</p>
+    </div>
+
+    <div class="result-card" id="result-card">
+      <div class="result-top">
+        <span class="result-tag" id="result-tag">—</span>
+        <span class="result-confidence-label">Confidence: <span id="confidence-value">0%</span></span>
+      </div>
+      <div class="confidence-bar-track">
+        <div class="confidence-bar-fill" id="confidence-bar-fill"></div>
+      </div>
+      <p class="result-note" id="result-note"></p>
+
+      <div class="explanation-box" id="explanation-box">
+        <p class="explanation-title" id="explanation-title"></p>
+        <div class="chip-row" id="explanation-chips"></div>
+        <p class="explanation-unavailable" id="explanation-unavailable"></p>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-ghost btn-small" id="download-report-btn">⬇ Download Report</button>
+      </div>
+    </div>
+
+    <div class="short-text-warning" id="short-text-warning">
+      ⚠️ This is quite short — predictions on headline-only text are much less reliable. For a meaningful result, paste the full article.
+    </div>
+
+    <div class="error-banner" id="error-banner"></div>
+  </section>
+
+  <section class="history-section glass" id="history-section">
+    <div class="history-header">
+      <span class="scan-label">Recent Checks</span>
+      <button class="btn btn-ghost btn-small" id="clear-history-btn">Clear</button>
+    </div>
+    <div class="history-list" id="history-list">
+      <p class="history-empty" id="history-empty">No checks yet — your recent analyses will show up here.</p>
+    </div>
+  </section>
+
+  <section class="pipeline-strip">
+    <div class="pipeline-step"><span class="pipeline-num">1</span> Input</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step"><span class="pipeline-num">2</span> Cleaning</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step"><span class="pipeline-num">3</span> TF-IDF</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step"><span class="pipeline-num">4</span> ML Model</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step"><span class="pipeline-num">5</span> Prediction</div>
+  </section>
+
+  <footer class="footer-note">
+    Built with scikit-learn + Flask · Statistical pattern classifier, not a fact-checker. History is stored only in your browser.
+  </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
